@@ -1,6 +1,6 @@
 # Digit Lab
 
-[Open the live playground](https://0xam1r.github.io/digit-lab/) · [Download the Python experiment](./experiment.zip)
+[Open the live playground](https://am1r.net/digit-lab/) · [Download the Python experiment](./experiment.zip)
 
 A browser playground for a 57-character handwritten digit classifier. Runs locally with no build step or external runtime dependencies. The interface includes drawing, exact per-key scoring on the 10,000-image MNIST test split, an error gallery, and recorded training runs. Browser edits are temporary. Copy the string before reloading if you want to keep it.
 
