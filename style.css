@@ -99,7 +99,8 @@ h3{font-size:14px;font-weight:540;letter-spacing:-.005em}
 #diffs p{grid-column:1/-1;color:var(--muted);font-size:14px}
 #diffs b{font-weight:500}
 .good{color:var(--lime)}
-footer{color:#8f919d;font-size:12px;padding:24px 1px 32px}
+footer{color:#a1a3ad;font-size:12px;padding:24px 1px 32px;flex-wrap:wrap}
+footer span a{color:var(--ink);white-space:nowrap}
 #toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--ink);color:#15151a;border-radius:10px;padding:11px 22px;z-index:5;box-shadow:0 4px 14px #0005;font-size:14px}
 dialog{max-width:min(500px,92vw);width:100%;color:inherit}
 dialog::backdrop{background:#030408aa;backdrop-filter:blur(4px)}

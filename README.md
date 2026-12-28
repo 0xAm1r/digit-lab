@@ -2,6 +2,8 @@
 
 [Open the live playground](https://am1r.net/digit-lab/) · [Download the Python experiment](./experiment.zip)
 
+Miles Cranmer created the [original NumPy classifier and its 57-character weight string](https://x.com/MilesCranmer/status/2137236204248764563). Digit Lab adds the interactive playground, training experiments, and the tuned string.
+
 A browser playground for a 57-character handwritten digit classifier. Runs locally with no build step or external runtime dependencies. The interface includes drawing, exact per-key scoring on the 10,000-image MNIST test split, an error gallery, and recorded training runs. Browser edits are temporary. Copy the string before reloading if you want to keep it.
 
 Open index.html in a modern browser or serve this folder with `python3 -m http.server 8757 --bind 127.0.0.1` and go to http://127.0.0.1:8757/. All asset links are relative. This directory is suitable as the root of a static GitHub Pages site.
