@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101114">
+<title>Digit Lab — A 57-byte MNIST classifier</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script defer src="mnist.js"></script>
+<script defer src="model.js"></script>
+<script defer src="runs.js"></script>
+<script defer src="lab.js"></script>
+</head>
+<body>
+<header><div class="page mast">
+<a href="#play" class="brand"><img src="icon.svg" width="36" height="36" alt="">Digit Lab</a>
+<nav aria-label="Main"><a href="#play">Playground</a><a href="#test">Test set</a><a href="#training">Training</a><a href="#learn">How it works</a></nav>
+<a href="experiment.zip" class="btn source" download><i data-icon="code"></i> Python code</a>
+</div></header>
+<main class="page">
+<div class="hero">
+<div><h1 id="title">57 characters. <span>10 digits.</span></h1>
+<p id="intro">Draw a digit or edit the string to see how the classifier responds.</p></div>
+<div class="model-select"><label class="preset">Model<select id="presets" aria-label="Model"></select></label><div class="small-acc">Test accuracy <strong class="accuracy"></strong></div></div>
+</div>
+<noscript>This experiment requires JavaScript to run the classifier.</noscript>
+<section id="play" aria-label="Playground">
+<div class="lab">
+<article class="card input">
+<div class="cardhead"><h2><b>01</b> Input</h2><div class="tools"><button id="undo" aria-label="Undo stroke" title="Undo stroke"><i data-icon="undo"></i></button><button id="clear" title="Clear pad"><i data-icon="trash"></i>Clear</button></div></div>
+<div class="board"><canvas width="336" height="336" id="pad" aria-label="Draw a digit. Use the sample buttons below for keyboard input."></canvas><div class="corners"></div><div class="placeholder" id="empty" hidden>Draw a digit</div></div>
+<div class="row padnote"><span id="image-label"></span><button id="random"><i data-icon="shuffle"></i>Shuffle</button></div>
+<div class="samples" aria-label="Sample digits"></div>
+</article>
+<article class="card string">
+<div class="cardhead"><h2><b>02</b> Model string</h2><div class="tools"><button id="reset" title="Reset to selected model" aria-label="Reset string"><i data-icon="reset"></i></button><button id="copy" aria-label="Copy string" title="Copy string"><i data-icon="copy"></i></button><button id="edit" title="Edit the full string"><i data-icon="pen"></i>Edit</button></div></div>
+<div class="chars" aria-label="57 printable characters"></div>
+<div class="row position"><span id="posinfo"></span><div class="step"><button id="prev" aria-label="Previous ASCII character"><i data-icon="left"></i></button><select id="replace" aria-label="Replacement character"></select><button id="next" aria-label="Next ASCII character"><i data-icon="right"></i></button></div></div>
+<div class="matrix">
+<div class="row"><h3>Weight matrix</h3><span class="mono muted">10 × 57</span></div>
+<canvas id="heat" aria-label="Weight matrix. Select a column to edit the corresponding character."></canvas>
+<div class="row legend"><span><em class="dot purple"></em>Negative</span><span id="weight-text">Select a column</span><span><em class="dot green"></em>Positive</span></div>
+</div>
+</article>
+<article class="card result">
+<div class="cardhead"><h2><b>03</b> Prediction</h2><span id="status"></span></div>
+<div class="outcome"><strong id="winner" aria-live="polite"></strong><div><h3 id="truth"></h3><p id="runner"></p></div></div>
+<div class="row score-head"><h3>Class scores</h3><span class="muted">Lowest wins</span></div>
+<div class="scores"></div>
+</article>
+</div>
+<article class="card bench" aria-label="Test accuracy and prediction differences">
+<div class="overview"><h3>Test accuracy</h3>
+<div class="rate"><strong class="accuracy"></strong> <span class="delta"></span></div>
+<p class="correct"></p></div>
+<div class="changes"><div class="row"><h3 id="changes-title">Changes vs. original</h3><a href="#test">Explore test set <i data-icon="arrow"></i></a></div>
+<div id="diffs"></div></div>
+</article>
+</section>
+<section id="test" hidden>
+<div class="lab testlayout">
+<article class="card"><div class="row"><h2>Confusion matrix</h2><span class="accuracy"></span></div>
+<p class="help">Rows show the true digit. Columns show the prediction.</p>
+<div id="cm" aria-label="Confusion matrix"></div>
+<div class="row key"><span><em class="dot green"></em>Correct</span><span><em class="dot purple"></em>Incorrect</span><button id="errors">All errors</button></div>
+</article>
+<article class="card gallery"><div class="row"><h2 id="filter-title">All errors</h2><span class="mono muted" id="size"></span></div><p class="help">Each label shows actual → predicted. Select an image to open it in the playground.</p>
+<div id="images"></div>
+<div class="row pagination"><button id="back" class="btn"><i data-icon="left"></i>Previous</button><span id="page" class="mono"></span><button class="btn" id="forward">Next<i data-icon="right"></i></button></div>
+</article></div>
+<article class="card comparison"><h2>Model comparison</h2><div id="compare"></div>
+<p class="help">The tuned string fixes four images and misses one that the original got right. We had already inspected this test set, including single-character edits. A three-image gain is too small to establish better performance on new handwriting.</p></article>
+</section>
+<section id="training" hidden>
+<div class="replay">
+<article class="card">
+<div class="row"><h2>Validation accuracy</h2><button class="btn" id="replay">▶ Replay</button></div>
+<p class="help">Choose a run and move through its 26 passes over the string.</p>
+<div id="seeds"></div>
+<canvas id="curve" aria-label="Validation accuracy by pass for three training runs"></canvas>
+<div class="row"><label for="pass" id="passlabel">Pass 24</label><input id="pass" type="range" min="1" max="26" step="1" value="24"></div>
+</article>
+<article class="card">
+<div class="row"><h2>Checkpoint</h2><span class="mono muted" id="checkpoint"></span></div>
+<div id="pairrates"></div>
+<div class="chars" id="runkey"></div>
+<p class="help" id="edited"></p>
+<button id="trykey" class="btn primary">Try this string in the playground <i data-icon="arrow"></i></button>
+</article>
+</div>
+<article class="card comparison"><h2>From zero weights to 91.16%</h2>
+<p class="help">All three runs began with 57 copies of @. The random seed changes the batches of training images and the order in which the algorithm visits positions. The graph shows recorded accuracy on a separate 5,000-image validation split.</p>
+<p class="help">Run 3 peaked at 92.72% validation accuracy on pass 24. A search over groups of characters raised it to 92.86%. That final string scored 91.16% on the 10,000 test images. The 95.14% version used a different starting point, the original 95.11% string.</p>
+</article>
+</section>
+<section id="learn" hidden>
+<div class="lesson">
+<article class="card"><h2><b>01</b> Find the strokes</h2>
+<p>The first gradient measures changes in brightness along the image rows and columns. The second gradient acts across both image axes and the two gradient channels. Multiplying those six maps by the original image makes the features sensitive to neighboring pixels together.</p>
+<div id="maps"></div><p class="help">The maps use the current input. Green and purple mark opposite signs. Each map has its own scale.</p>
+</article>
+<article class="card"><h2><b>02</b> Keep 57 measurements</h2>
+<p>The inverse real Fourier transform mixes the six maps. Reversing the axes, slicing and flattening selects just 57 values from the result. Each bar below represents a feature from your current image.</p>
+<div id="featurebars"></div><p class="help" id="featurelabel"></p>
+</article>
+<article class="card"><h2><b>03</b> Turn characters into weights</h2>
+<p>Each ASCII value is raised to powers 11 through 20. Only the low 64 bits survive, interpreted as a signed integer. For example, @ has value 64, so even the first power, 64¹¹, becomes zero after wraparound. It switches off the feature.</p>
+<div class="row"><p id="focusinfo"></p><input aria-label="Choose feature" type="range" min="1" max="57" value="42" id="feature"></div>
+<div id="products"></div><p class="help">Each digit gets a sum over 57 products. The smallest total wins. Weights and scores are divided by 2⁶³ for readability, with no change to the winner.</p>
+</article>
+<article class="card"><h2><b>04</b> Train the string</h2>
+<p>The first experiment learned one character at a time. The new trainer used three starting runs, gradually focused the loss on close decisions and tested combinations of up to nine edits. It reached 91.16% starting from zero weights.</p>
+<p>Starting from the original string, we tried all 5,358 single edits and used a beam search to propose groups of edits. We required no fewer correct predictions on 55,000 training and 5,000 validation images, then used a smooth measure of the winning margins to break ties.</p>
+<p>Changing the space at position 42 to @ preserved both counts. On the public test set, that edit changed five predictions and increased accuracy from 95.11% to 95.14%. We had explored this benchmark before, so this is an exploratory result.</p>
+<a class="btn" href="experiment.zip" download><i data-icon="code"></i>Download Python experiments</a>
+</article>
+</div>
+</section>
+<footer><span>Digit Lab &nbsp; / &nbsp; Runs in your browser</span><a href="https://github.com/cvdfoundation/mnist" target="_blank" rel="noopener">MNIST dataset ↗</a></footer>
+</main>
+<dialog id="dialog"><form id="form"><div class="row"><h2>Edit model string</h2><button type="button" aria-label="Close dialog" id="close"><i data-icon="close"></i></button></div>
+<p class="help">Use 57 printable ASCII characters. Spaces count.</p>
+<textarea id="raw" rows="4" aria-label="Model string" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+<div class="row"><span id="counter"></span><button type="submit" class="btn primary" id="apply">Apply string</button></div>
+</form></dialog>
+<div id="toast" role="status" hidden></div>
+</body></html>
